@@ -2,6 +2,26 @@
 
 `bitsshow` 是一个面向 Windows 的 64 位整数查看与转换小工具，使用 Python + Tkinter 编写。它把数值的 64 个二进制位、十六进制和十进制放在同一个窗口里实时联动，适合做寄存器/位域调试、协议字段拆解以及十六进制口算。
 
+## 下载与安装（Release）
+
+预编译的可执行文件统一通过 GitHub Releases 发布，仓库内不再存放旧的 `dist/bitsshow.exe`。
+
+- 发布页面：<https://github.com/Starrynightzyq/bitsshow/releases/latest>
+- 最新版本 `v1.0.0` 资产：`bitsshow.exe`（约 10.3 MB，Windows 64 位单文件程序）
+- SHA-256：`a675c25acf1d50aedd4ef9f7b1d67daac154fcbe40b667d932fab012b3d29d8b`
+
+安装步骤：
+
+1. 打开 Releases 页面，下载 `bitsshow.exe`；
+2. 将其复制到任意目录，例如便携式安装目录：
+
+   ```powershell
+   mkdir C:\ProgramPortable\bitsshow
+   copy bitsshow.exe C:\ProgramPortable\bitsshow\
+   ```
+
+3. 双击 `bitsshow.exe` 即可运行，也可以右键创建桌面快捷方式。
+
 ## 功能特性
 
 - **64 位二进制可视化**：64 个位按钮按位序 `0` ~ `63` 排列，点击即可在 `0` / `1` 之间切换，并实时换算为十进制与十六进制。
@@ -16,49 +36,57 @@
 - **窗口置顶**：勾选 `top` 或按 `,t` 切换窗口始终置顶（`keep top`）。
 - **内置帮助**：点击 `help` 或按 `?` 查看快捷键说明。
 
-## 环境要求
+## 编译环境与运行依赖
 
-- 操作系统：Windows（依赖 `win32api` 模拟按键）
-- 运行源码：Python 3.x，并安装以下依赖：
+### 发布版编译环境（v1.0.0）
+
+| 项目 | 版本 / 说明 |
+| --- | --- |
+| 操作系统 | Windows 11 专业版 64 位（10.0.26300） |
+| Python | 3.12.7 64 位（含 Tcl/Tk 8.6） |
+| PyInstaller | 6.22.3（pyinstaller-hooks-contrib 2026.11） |
+| pywin32 | 312（pywin32-ctypes 0.2.3） |
+| pynput | 1.8.2 |
+
+打包命令（与 `generate_exe.bat` 一致）：
 
 ```bash
-pip install pywin32 pynput
+pyinstaller -i ico.ico -F bitsshow.py -c --hidden-import pynput.keyboard.Listener
 ```
 
-- 自行打包可执行文件：额外安装 PyInstaller：
+产物为 `dist\bitsshow.exe`（单文件，约 10.3 MB），SHA-256 为 `a675c25acf1d50aedd4ef9f7b1d67daac154fcbe40b667d932fab012b3d29d8b`。
 
-```bash
-pip install pyinstaller
-```
+### 运行依赖
 
-> Tkinter 随官方 Python 安装包提供，安装 Python 时请确保勾选 `tcl/tk and IDLE` 组件。
+- **发布版 `bitsshow.exe`**：仅支持 Windows 64 位。程序由 PyInstaller 打包为单文件，已内置 Python 3.12 运行时、Tkinter/Tcl/Tk 以及 `pywin32`、`pynput`，目标机器无需安装 Python 或任何额外运行库，下载后直接双击即可运行。
+- **从源码运行**：需要 Windows、Python 3.x（安装时勾选 `tcl/tk and IDLE` 组件）以及以下依赖：
+
+  ```bash
+  pip install pywin32 pynput
+  ```
+
+- **自行编译**：在上述源码运行环境基础上再安装 PyInstaller：
+
+  ```bash
+  pip install pyinstaller
+  ```
 
 ## 安装方法
 
-### 方式一：直接使用可执行文件（推荐）
+### 方式一：下载 Release 可执行文件（推荐）
 
-仓库的 `dist/bitsshow.exe` 是已经打包好的单文件程序，无需安装 Python 或任何依赖。
-
-1. 获取 `dist/bitsshow.exe`；
-2. 将其复制到任意目录，例如便携式安装目录：
-
-   ```powershell
-   mkdir C:\ProgramPortable\bitsshow
-   copy dist\bitsshow.exe C:\ProgramPortable\bitsshow\
-   ```
-
-3. 双击 `bitsshow.exe` 即可运行，也可以右键创建桌面快捷方式。
+见上文“下载与安装（Release）”：从 Releases 下载 `bitsshow.exe`，复制到目标目录（如 `C:\ProgramPortable\bitsshow\`）后双击运行即可，无需安装 Python 或任何依赖。
 
 ### 方式二：从源码编译
 
-1. 安装 Python 3.x（勾选 `tcl/tk and IDLE`）并确保 `python` / `pyinstaller` 可用；
-2. 安装依赖：
+1. 安装 Python 3.x 64 位（勾选 `tcl/tk and IDLE`）并确保 `python` 可用；
+2. 安装依赖（可使用发布版的版本以获得一致结果）：
 
    ```bash
-   pip install pywin32 pynput pyinstaller
+   pip install pywin32==312 pynput==1.8.2 pyinstaller==6.22.3
    ```
 
-3. 在仓库根目录执行打包命令（与 `generate_exe.bat` 中的命令一致）：
+3. 在仓库根目录执行打包命令：
 
    ```bash
    pyinstaller -i ico.ico -F bitsshow.py -c --hidden-import pynput.keyboard.Listener
@@ -66,7 +94,7 @@ pip install pyinstaller
 
    也可以直接双击运行 `generate_exe.bat`。
 
-4. 打包完成后，可执行文件位于 `dist\bitsshow.exe`，按“方式一”复制到目标目录即可。
+4. 打包完成后，可执行文件位于 `dist\bitsshow.exe`（`dist/` 已加入 `.gitignore`，不会提交到仓库），将其复制到目标目录即可。
 
 ### 方式三：直接运行源码
 
@@ -109,9 +137,11 @@ bitsshow/
 ├── ico.ico              # 程序图标
 ├── icon.png             # 图标图片素材
 ├── icon.pptx            # 图标源文件
-└── dist/
-    └── bitsshow.exe     # 打包后的单文件可执行程序
+├── .gitignore           # 忽略构建产物（build/、dist/ 等）
+└── README.md            # 项目说明
 ```
+
+> 构建产物输出到 `dist/`，该目录已被 `.gitignore` 忽略；正式发布以 GitHub Releases 中的 `bitsshow.exe` 为准。
 
 ## 说明
 
